@@ -1,13 +1,13 @@
-# 项目记录与版本
+# Project Records and Versioning
 
-在用户项目目录保存 `STORY_PROJECT.json`。这份记录用于接续和定位素材，不要求用户手填，不是自动执行计划。已有分镜格式和用户目录不迁移、不重命名；在本文件引用即可。
+Save `STORY_PROJECT.json` in the user project directory. This record supports continuation and locating assets; users do not need to fill it out manually, and it is not an automatic execution plan. Do not migrate or rename existing storyboard formats or user directories; reference them in this file instead.
 
-## 建议结构
+## Suggested Structure
 
 ```json
 {
   "schema_version": 1,
-  "project_name": "本期项目名",
+  "project_name": "Current project name",
   "track": "biography",
   "content_mode": "factual",
   "writing_profile": "yuling-characterstory",
@@ -17,7 +17,7 @@
   "last_request": {
     "stages": {"write": true, "illustrate": false, "draft": false},
     "image_mode": null,
-    "scope": "本次明确要求的产物或镜号"
+    "scope": "Deliverables or shot numbers explicitly requested this time"
   },
   "artifacts": {
     "manuscript": null,
@@ -34,32 +34,32 @@
 }
 ```
 
-- 空路径用 null，不把预期文件名填成现有产物。实际 artifact 可为 `{ "path": "manuscript.txt", "sha256": "实际文件哈希" }`；只填实际计算过的哈希。路径相对于项目目录或使用绝对路径，保持一致。
-- `last_request.stages` 仅描述本次操作范围，下次不自动继承。用户没有提出新的阶段时，从其“继续/补图/重做草稿”意图解析；只保留项目设置与可复用成果。
-- progress 按需记录 writing、voice、storyboard、images、timing、semantic_review、draft；可用 pending、draft、verified、needs_review、blocked。写清已完成范围，例如已生成镜号；没有实际核验不能写 verified。
-- voice_mode可为doubao、provided、none。音色参数、确认依据、正文与音频哈希保存在项目voice.json或音频同名.voice.json，artifacts.audio只引用真实生成或已提供的文件；不保存API Key或凭据文件副本。
-- track 与 writing_profile 分别表示题材与写法；style_id 是图片画风。关闭写作时允许前两项为空，关闭配图且只复用图片时无需重新询问画风。
-- content_mode 区分 factual、legend、fictionalized、fiction；民间故事有多个版本时记录所用版本和改编范围。
-- 已有上游 timing_basis、text_audio_review、storyboard_status、逐镜 observed_content 等仍保存在原 STORYBOARD.json / semantic_alignment.json 中，本文件引用它们，不另维护一套切点。
+- Use `null` for empty paths; do not put an expected filename into an existing artifact. An actual artifact may be `{ "path": "manuscript.txt", "sha256": "actual file hash" }`; include only hashes that were actually calculated. Use paths relative to the project directory or absolute paths consistently.
+- `last_request.stages` describes only the current operation scope and is not inherited automatically in the next request. If the user does not propose a new stage, infer intent from words such as “continue,” “add illustrations,” or “redo the draft.” Preserve only project settings and reusable outputs.
+- Record `writing`, `voice`, `storyboard`, `images`, `timing`, `semantic_review`, and `draft` in `progress` as needed. Status values may be `pending`, `draft`, `verified`, `needs_review`, or `blocked`. Clearly state the completed scope, for example which shot numbers were generated. Do not use `verified` without actual verification.
+- `voice_mode` may be `doubao`, `provided`, or `none`. Save voice parameters, confirmation evidence, manuscript text, and audio hashes in the project `voice.json` or in a same-name `.voice.json` beside the audio. `artifacts.audio` references only a genuinely generated or provided file. Do not save API Keys or copies of credential files.
+- `track` and `writing_profile` indicate the subject and writing style respectively; `style_id` is the illustration style. When writing is disabled, the first two fields may be empty. If illustration is disabled and images are only being reused, do not ask for the style again.
+- `content_mode` distinguishes `factual`, `legend`, `fictionalized`, and `fiction`. For folk stories with multiple versions, record the selected version and the scope of adaptation.
+- Existing upstream fields such as `timing_basis`, `text_audio_review`, `storyboard_status`, and per-shot `observed_content` remain in the original `STORYBOARD.json` or `semantic_alignment.json`. Reference them from this file rather than maintaining another set of cut points.
 
-## 改动失效范围
+## Change Invalidation Scope
 
-| 改动 | 必须重新核对 |
+| Change | Must be rechecked |
 | --- | --- |
-| 定稿或最终配音变化 | 音文差异、字幕来源、分镜边界及下游草稿；事实新增另补核 |
-| SRT纠错或时间变化 | 对应 token/cue 与切点；不按新字符数重分时间 |
-| 单镜图片替换 | 该镜语义、时代人物、构图与相邻切点，更新实际图片哈希 |
-| 镜头边界变化 | 相邻镜原文覆盖、时间证据、图片适用范围、运镜和草稿 |
-| 仅封面变化 | 封面检查；无需重做正文时间轴 |
+| Final manuscript or final audio changes | Text-audio differences, subtitle source, storyboard boundaries, and downstream draft; newly added facts require additional verification |
+| SRT correction or timing change | Corresponding tokens/cues and cut points; do not redistribute timing based on new character counts |
+| Single-shot image replacement | Shot semantics, period characters, composition, and adjacent cut points; update the actual image hash |
+| Shot-boundary change | Manuscript coverage of adjacent shots, timing evidence, applicable image range, camera movement, and draft |
+| Cover-only change | Cover review only; no need to redo the manuscript timeline |
 
-改动时保留旧素材与旧草稿，使用新的 transcription/edit 版本目录。用户明确要求覆盖指定文件时才覆盖，不把相同文件名视为相同版本。
+When changing files, preserve old assets and drafts and use a new transcription/edit version directory. Overwrite a specified file only when the user explicitly requests it; do not treat the same filename as the same version.
 
-## 阶段衔接
+## Stage Handoff
 
-- 只有写作：正文和事实记录即可，不创建虚假的 SRT、分镜或草稿状态。
-- 只有配图：接受现成定稿和最终配音；纯文本请求按 text_only 完成，未对齐草稿不冒充已可用于口播生图。
-- 只有草稿：接受外部提供的图片与分镜；核对来源、音文和实际图像后补证据，无需原写作模块先“完成”。缺封面记为可选事项，不阻断。
-- 全流程：写完若没有最终配音，按[豆包配音](doubao-voice.md)引导配置并确认音色，生成MP3后再推进真实时间轴；配音尚未就绪时保留正文、可做的分镜草稿与缺口。已有MP3时复用，不重复收费，不按估算时间制作“精确草稿”。
-- 指定关闭某阶段却缺该阶段产物：报告具体文件/镜号缺口，停止依赖该缺口的后续动作，继续独立工作。不重新询问已经明确的开关。
+- Writing only: the manuscript and fact record are sufficient. Do not create false SRT, storyboard, or draft statuses.
+- Illustration only: accept an existing finalized manuscript and final audio. Complete pure-text requests as `text_only`; do not imply that an unaligned draft is ready for spoken-audio illustration generation.
+- Draft only: accept externally provided images and storyboards. Verify sources, text-audio alignment, and actual images before adding evidence; the original writing module does not need to be marked complete first. Record a missing cover as optional and do not let it block progress.
+- Full workflow: after writing, if final audio is unavailable, follow [Doubao voice synthesis](doubao-voice.md) to configure and confirm the voice and generate an MP3 before building the real timeline. While voice synthesis is not ready, preserve the manuscript, usable storyboard drafts, and gaps. If MP3 already exists, reuse it without charging again and do not create a “precise draft” from estimated timing.
+- If a stage is explicitly disabled but its output is missing: report the specific file or shot gap, stop downstream actions that depend on that gap, and continue independent work. Do not ask again about switches already made explicit.
 
-交付时区分本次完成、沿用已有与尚待处理，不要求用户理解内部 JSON 字段。
+When delivering, distinguish work completed in this request, reuse of existing work, and items still pending. Users do not need to understand internal JSON fields.

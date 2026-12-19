@@ -1,13 +1,13 @@
-# 事实与风格优先级
+# Fact and Style Priority
 
-用于历史与真实人物写作。开头、标题、正文、选题前提共同受事实约束。
+Use this for historical and real-person writing. The opening, title, body, and topic premise are all constrained by facts.
 
-1. 用户本次要求决定题材和产物；史事、争议、传说和文学演绎明确区分。未明确要求演绎时不自行虚构真实人物的重要经历。
-2. 读取 [历史模块的核史方法](../modules/history-writing/references/史实与素材.md)，实际查阅可靠材料，形成事实表和必要时间线。记录来源支持哪项断言、材料性质与争议，不能只列来源名字。
-3. 所有对标稿与 DNA 都是写法样本。原作者的数字、对白、遗书、因果和叙事细节不因被收入语料而成为已核事实。尤其人物模块中的示例不可直接照抄为史料。
-4. 精确数字只有在证据支持时使用。证据只支持范围、约数或年份时保持该精度；不补月份、日期、年龄、人数。材料冲突则保留不确定性或换切口。
-5. 直接引语须核验出处与原意；没有依据不补临终遗言、私下对白、心理活动或场景动作。画面情境重现也不能倒灌为文稿中的新事实。
-6. 核心情节无法确认时删去、换已证切口或明确介绍争议；不足以完成目标稿时交付已核部分与具体缺口。仅用户明确要求才给就地标记的待核草稿。
-7. 用户要求纯口播时把来源与检查记录留在项目文件；必要的不确定性仍写进相应正文，不只藏在备注里。
+1. The user’s current request determines the subject and deliverable. Clearly distinguish historical events, controversies, legends, and literary adaptations. Do not invent important experiences of real people unless the user explicitly requests adaptation.
+2. Read [the history module’s fact-checking method](../modules/history-writing/references/史实与素材.md), consult reliable sources, and create a fact table and, where necessary, a timeline. Record which assertion each source supports, the nature of the material, and any controversy; do not list source names only.
+3. All comparison manuscripts and DNA documents are writing-style samples. Numbers, dialogue, wills, causality, and narrative details from the original authors do not become verified facts merely because they are included in the corpus. In particular, examples in the character module must not be copied directly as historical sources.
+4. Use exact numbers only when supported by evidence. If evidence supports only a range, approximation, or year, preserve that precision; do not add months, dates, ages, or counts. If sources conflict, preserve uncertainty or change the angle of approach.
+5. Verify the source and original meaning of direct quotations. Without evidence, do not supply deathbed statements, private dialogue, mental states, or scene actions. Reconstructed visual circumstances must not be introduced as new facts in the manuscript.
+6. If a core plot cannot be confirmed, remove it, replace it with a verified angle, or clearly explain the controversy. If it is insufficient to complete the target manuscript, deliver the verified portion and specify the gaps. Mark a draft for verification in place only when the user explicitly requests it.
+7. For a pure spoken-audio request, keep source and review records in the project files. Write necessary uncertainty in the corresponding manuscript instead of hiding it in notes.
 
-事实约束确定以后再执行当前 writing_profile 的结构、语言与结尾。人物风的传播号召不传给历史风；历史风默认不加催赞也不取消人物风已选的结尾习惯。用户明确要求不要号召、不要金句等时覆盖风格偏好。
+Determine the facts before applying the structure, language, and ending of the current `writing_profile`. Do not transfer character-style audience calls to the historical style. The historical style does not add praise or like requests by default and does not cancel ending conventions already selected for character style. When the user explicitly requests no calls to action or no memorable phrases, override style preferences.

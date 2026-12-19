@@ -1,30 +1,30 @@
-# 接入新的赛道或写作风格
+# Adding a New Track or Writing Style
 
-当前已接入历史叙事、玉玲人物故事写法，以及三种已有配图画风。民间故事是可扩展赛道，不是已存在的专用 DNA。不要建立空模块、虚假 corpus 或未验证的能力声明。
+History narration, the Yuling character-story style, and three existing illustration styles are already integrated. Folklore is an extensible track, not an existing dedicated DNA. Do not create empty modules, fabricated corpora, or unverified capability claims.
 
-## 当前用户要求民间故事时
+## When the Current User Requests Folklore
 
-先判断用户指定的故事版本、地域或来源是否已经明确；民间传说、历史史事、文学改编分开标注。普通创作可按给定版本或实际查阅的来源进行，不必等待建立专用技能；记录 `track=folklore`、`writing_profile=general-folklore`，说明属于普通写作而非已有蒸馏风格。没有指定版本且差异会改变主线时询问，不能拼接互斥版本后称原故事。
+First determine whether the user has specified a story version, region, or source clearly. Separately label folklore, historical events, and literary adaptations. For ordinary creation, use the provided version or sources actually consulted; it is not necessary to wait for a dedicated skill to be established. Record `track=folklore` and `writing_profile=general-folklore`, and explain that this is ordinary writing rather than an already distilled style. If no version is specified and differences would alter the main storyline, ask the user; do not combine incompatible versions and call the result the original story.
 
-配图可复用已确认画风，但现实外观考据与传说设定区分：超自然、幻想人物与虚构场景以选定故事版本或用户设定为依据，不把它们包装成历史照片或考证结论。口播的音频、分镜、图片语义与草稿流程仍适用。
+Illustrations may reuse a confirmed style, but distinguish historical appearance research from legendary settings: supernatural or fantasy characters and fictional scenes must follow the selected story version or user settings, not be presented as historical photographs or verification conclusions. The spoken-audio, storyboard, image-semantic, and draft workflows still apply.
 
-## 真正扩展模块时
+## When Truly Extending a Module
 
-1. 在根入口注册 track、writing_profile、适用范围和实际规则文件，只补本赛道会改变决策的指导。一个赛道可有多个 profile，不把风格锁死在题材上。
-2. 有来源语料或用户提供风格时按证据提炼并保留来源边界；没有就不声称已蒸馏。普通人物、男性人物、其他年代不自动套用玉玲女性苦难弧线。
-3. 新写作 profile 只负责写法；配图 style_id、三个阶段开关和项目交接继续复用。新增图片画风则在配图模块注册并维护独立 styles/ 文件。
-4. 各模块在本目录内独立维护，使用相对资源路径。没有明确请求不发布或修改其他安装目录。
-5. 验证只写稿、只分镜、只草稿、组合制作、缺配音、补单镜与版本变更等真实路径；不靠声明有开关就认定独立使用已成立。
+1. Register the track, `writing_profile`, scope, and actual rule files in the root entry point. Add only guidance that changes decisions for that track. One track may have multiple profiles; do not lock a style to a genre.
+2. When source corpus or a user-provided style is available, distill it according to evidence and preserve source boundaries. If not, do not claim that it has been distilled. Do not automatically apply Yuling’s female hardship arc to ordinary people, men, or other eras.
+3. A new writing profile handles writing style only; the illustration `style_id`, three-stage switches, and project handoff continue to reuse the existing mechanism. For a new illustration style, register it in the illustration module and maintain a separate `styles/` file.
+4. Maintain each module independently within this directory and use relative resource paths. Do not publish or modify other installation directories unless explicitly requested.
+5. Validate real paths such as writing only, storyboard only, draft only, combined production, missing narration, replacement of a single shot, and version changes. Do not infer that independent use is established merely because switches are declared.
 
-## 内置模块来源与运行依赖
+## Built-In Module Sources and Runtime Dependencies
 
-| 内置路径 | 来源与用途 |
+| Built-in path | Source and purpose |
 | --- | --- |
-| modules/history-writing/ | 历史写作规则、57篇语料及检索/计数工具 |
-| modules/characterstory-writing/ | 人物写作 DNA 与原目录实际语料，原稿不作事实证据 |
-| modules/history-image/ | 分镜与三种画风、封面参考图、Coli转录及分配检查 |
-| modules/render-history-video/ | 语义与节奏核验、推拉运动、剪映导出与显式请求下的本地渲染 |
+| `modules/history-writing/` | Historical-writing rules, 57-source corpus, and search/count tools |
+| `modules/characterstory-writing/` | Character-writing DNA and actual source corpus; originals are not factual evidence |
+| `modules/history-image/` | Storyboards and three styles, cover references, Coli transcription, and allocation checks |
+| `modules/render-history-video/` | Semantic and pacing verification, push/pull camera movement, Jianying export, and local rendering for explicitly requested cases |
 
-内置的是使用资源，不包含原目录的 Git 历史、缓存或原技能发现入口。`GUIDE.md` 所在目录就是模块的脚本与资源基准。原技能目录删除后，内置规则与语料仍可读取。外部依赖按 [初始化流程](setup.md) 选择性配置：Python3.10+、媒体库、ffmpeg/ffprobe、本地Coli及草稿所需pyJianYingDraft。生图复用当前可用工具，可选imagegen指导；不保存密钥或重复实现客户端。
+The built-ins are resources for use; they do not include the original directory’s Git history, cache, or original skill discovery entry points. The directory containing `GUIDE.md` is the module’s script and resource baseline. After the original skill directory is removed, the built-in rules and corpus remain accessible. Configure external dependencies selectively according to the [initialization process](setup.md): Python 3.10+, media libraries, `ffmpeg/ffprobe`, local Coli, and `pyJianYingDraft` required for drafting. Illustration generation reuses currently available tools and optional imagegen guidance; do not save keys or redundantly implement a client.
 
-后端缺失时报告准确依赖；不要把“规则和素材已内置”表述为“没有任何外部依赖”。
+If a backend is missing, report the exact dependency. Do not describe “rules and assets are built in” as “there are no external dependencies.”

@@ -1,62 +1,62 @@
-# Agent自动初始化
+# Agent Automatic Initialization
 
-本文件供Agent执行。使用者只需表达“自动配置”，不需要安装Python、打开终端、复制草稿路径或查找依赖技能。复制技能目录不是安装钩子；首次调用时检查，得到授权后执行安装。
+This file is for Agent execution. The user only needs to say “automatically configure” and does not need to install Python, open a terminal, copy a draft path, or locate dependent skills. Copying the skill directory is not an installation hook; on the first invocation, check requirements and execute installation after authorization is obtained.
 
-## 选择组件与授权
+## Select Components and Authorization
 
-| features | 使用场景 | 自动配置范围 |
+| features | Use case | Automatic configuration scope |
 | --- | --- | --- |
-| write | 写稿、核史、选题、计数 | 需要脚本时配置Python；文字创作不依赖媒体工具 |
-| storyboard | 纯文本分镜与提示词 | 同上；口播时间对齐另加asr |
-| images | 实际生图 | 复用宿主工具；按需安装可选imagegen指导，单独验证图像工具权限 |
-| tts | 豆包MP3配音 | Python、websockets==15.0.1、FFmpeg/ffprobe；用户的Key、音色和模型资源另按[配音配置](doubao-voice.md)引导 |
-| asr | 最终配音转录 | Python、Node.js LTS及npm、Coli、FFmpeg与ffprobe |
-| draft | 已有素材生成剪映草稿 | Python、pyJianYingDraft==0.3.1、Pillow、NumPy、原生libmediainfo、FFmpeg与ffprobe、草稿目录 |
+| `write` | Drafting, fact-checking, topic selection, counting | Configure Python when scripts are needed; text creation does not depend on media tools |
+| `storyboard` | Pure-text storyboards and prompts | Same as above; add `asr` for spoken-audio time alignment |
+| `images` | Actual image generation | Reuse host tools; install optional imagegen guidance as needed and separately verify image-tool permissions |
+| `tts` | Doubao MP3 voice synthesis | Python, `websockets==15.0.1`, FFmpeg/ffprobe; guide the user separately through the Key, voice, and model resource setup in [voice configuration](doubao-voice.md) |
+| `asr` | Final-narration transcription | Python, Node.js LTS and npm, Coli, FFmpeg, and ffprobe |
+| `draft` | Generate Jianying drafts from existing assets | Python, `pyJianYingDraft==0.3.1`, Pillow, NumPy, native libmediainfo, FFmpeg/ffprobe, draft directory |
 
-“一键配置全部功能”选draft,asr,images,tts；只生成已有素材草稿选draft，需要转录再加asr。只写稿不安装剪映、Node或FFmpeg。初始化只安装软件依赖，不获取Key、不开通付费资源，不生成配音、图片或实际工程。
+Use `draft,asr,images,tts` for “configure all features.” Use `draft` alone to generate drafts from existing assets, and add `asr` if transcription is needed. Writing-only requests do not install Jianying, Node, or FFmpeg. Initialization installs software dependencies only: it does not obtain Keys, activate paid resources, or generate narration, images, or actual projects.
 
-先运行check。用户已要求初始化、一键配置、自动安装，或本会话已授权相同依赖时，直接install。普通创作请求首次遇到缺依赖时，结合check结果一次展示组件与用途，提供“自动配置并继续（推荐） / 暂不配置”。获得选择后Agent全程执行，不反复确认每个包。初始化全部功能且Windows缺剪映时，将剪映桌面应用一起列入该次选择；已有剪映不重装。只要生成工程文件、明确不要安装应用时不加安装剪映选项。
+Run `check` first. If the user has requested initialization, all-feature configuration, or automatic installation, or if the same dependencies were authorized earlier in this session, run `install` directly. For ordinary creation requests that encounter missing dependencies for the first time, combine the `check` result and display components and purposes once, offering “Automatically configure and continue (Recommended) / Do not configure.” After the selection is made, the Agent executes the entire process and does not confirm each package repeatedly. When initializing all features, if Jianying is missing on Windows, include the Jianying desktop application in the same selection; do not reinstall it if it already exists. Only offer Jianying installation if project files are being generated and the user has not explicitly declined application installation.
 
-## 原生入口：电脑没有Python也可启动
+## Native Entry Point: Startable Without Python on the Computer
 
-Agent根据操作系统运行以下命令，替换为当前安装的实际绝对路径。命令供Agent使用，不作为交给用户的待办。check不下载、不写配置；没有Python时返回初步安装计划，不能把初步计划当作全部已实测。
+The Agent runs the following commands according to the operating system, replacing placeholders with the actual absolute paths currently installed. These commands are for the Agent to use, not a to-do list for the user. `check` does not download or write configuration. On a system without Python, it returns a preliminary installation plan; do not treat that preliminary plan as if all steps had been tested.
 
-Windows（自带Windows PowerShell）：
+Windows (built-in Windows PowerShell):
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<技能绝对路径>\scripts\bootstrap.ps1" -Action check -Features "draft,asr,images,tts" -InstallJianying
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<技能绝对路径>\scripts\bootstrap.ps1" -Action install -Features "draft,asr,images,tts" -InstallJianying
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<skill absolute path>\scripts\bootstrap.ps1" -Action check -Features "draft,asr,images,tts" -InstallJianying
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<skill absolute path>\scripts\bootstrap.ps1" -Action install -Features "draft,asr,images,tts" -InstallJianying
 ```
 
-macOS/Linux：
+macOS/Linux:
 
 ```bash
-bash "<技能绝对路径>/scripts/bootstrap.sh" check --features draft,asr,images,tts
-bash "<技能绝对路径>/scripts/bootstrap.sh" install --features draft,asr,images,tts
+bash "<skill absolute path>/scripts/bootstrap.sh" check --features draft,asr,images,tts
+bash "<skill absolute path>/scripts/bootstrap.sh" install --features draft,asr,images,tts
 ```
 
-按需调整features；Windows的-WithImagegen、其他系统的--with-imagegen只安装缺少的可选指导技能。有Git时复用Git，没有Git自动使用GitHub官方HTTPS归档；保留上游许可，不覆盖已有技能。安装说明不会授予生图能力或付费额度。宿主缺少图像工具时Agent先检查可用连接或插件，只在需要账户授权时请用户完成授权，不收集或写入密钥。
+Adjust `features` as needed. Windows `-WithImagegen` and other systems’ `--with-imagegen` install only missing optional guidance skills. When Git is available, reuse it; otherwise, use GitHub’s official HTTPS archive. Preserve upstream licenses and do not overwrite existing skills. Installation guidance does not grant image-generation capability or paid quota. If the host lacks an image tool, the Agent first checks available connections or plugins and asks the user to complete account authorization only when needed; do not collect or write keys.
 
-## 安装行为
+## Installation Behavior
 
-1. 复用Python3.10+，推荐3.11；缺失时从Astral官方uv发布下载工具并核验SHA-256，用uv安装用户专用Python3.11。安装文件和Python位于当前用户数据目录，不改全局PATH。
-2. asr需要Node.js20+及npm；缺失时从Node.js官方下载LTS便携版本，核验官方SHA-256，再安装到专用目录。Coli固定@marswave/coli@0.0.20，使用专用npm前缀。仅对当前子进程设置工具PATH。
-3. Windows缺FFmpeg/ffprobe时使用FFmpeg官网列出的Gyan essentials构建，核验发布方SHA-256。媒体Python包安装到专用venv，已兼容的解释器可直接复用，不全局pip安装。原库会带入pymediainfo、imageio等运行依赖，实际检查MediaInfo.can_parse()。
-4. macOS复用Homebrew安装ffmpeg、libmediainfo；Debian/Ubuntu复用apt安装ffmpeg、libmediainfo0v5。没有包管理器或其他系统时由Agent选择官方安装方式并继续配置。系统权限不足时按宿主提供的授权流程申请；不要求用户自行运行sudo或安装命令。无法获得授权则保留已完成部分并准确说明阻塞，不宣称全部就绪。
-5. Windows请求安装剪映时，已有应用直接复用；缺失则先用WinGet用户级静默安装。没有WinGet时读取Microsoft维护的剪映清单，下载厂商安装器并核验清单SHA-256，使用其声明的静默参数。安装后重新检测。安装器、网络或系统授权异常时Agent检查官方来源处理，不反复盲目重试。
-6. 草稿目录依次使用显式参数、环境、运行配置、剪映globalSetting中的currentCustomDraftPath、已有标准目录。新Windows安装自动创建标准草稿目录；其他系统可保存工程到专用drafts目录。已有剪映设置仍无法读出时由Agent查看设置核对，避免用户手动找路径。只读取相关明文设置，不读取应用凭据或账户存储。
-7. 完成后重跑同一原生入口check及setup_dependencies.py check。检查Python库版本、模块来源、API、libmediainfo、FFmpeg/ffprobe、Coli位置及所需应用。asr实际执行前核验Coli能运行；首次转录可下载模型，初始化不下载模型、不上传音频，不调用火山字幕API。
+1. Reuse Python 3.10+ and prefer 3.11. If missing, download the tool from Astral’s official uv releases, verify the SHA-256, and use uv to install a user-specific Python 3.11. Installation files and Python belong in the current user data directory; do not modify the global `PATH`.
+2. `asr` requires Node.js 20+ and npm. If missing, obtain the portable Node.js LTS version from the Node.js official download page, verify the official SHA-256, and install it in the dedicated directory. Pin Coli to `@marswave/coli@0.0.20` and use a dedicated npm prefix. Set the tool `PATH` only for the current subprocess.
+3. If FFmpeg/ffprobe are missing on Windows, use the Gyan Essentials build listed on the FFmpeg website and verify the publisher’s SHA-256. Install Python media packages in a dedicated venv. Reuse a compatible interpreter directly instead of installing globally with pip. The original library brings runtime dependencies such as `pymediainfo` and `imageio`; verify `MediaInfo.can_parse()` at runtime.
+4. On macOS, reuse Homebrew to install `ffmpeg` and `libmediainfo`. On Debian/Ubuntu, reuse `apt` to install `ffmpeg` and `libmediainfo0v5`. Without a package manager or on another system, the Agent chooses an official installation method and continues configuration. If system permissions are insufficient, apply through the authorization flow provided by the host; do not ask the user to run `sudo` or installation commands themselves. If authorization cannot be obtained, preserve completed parts and accurately report the blocker; do not claim everything is ready.
+5. When Windows requests a Jianying installation, reuse the existing application directly. If it is missing, silently install it at user scope with WinGet. If WinGet is unavailable, read Microsoft-maintained Jianying manifests, download the vendor installer, verify the manifest SHA-256, and use the declared silent parameters. After installation, detect it again. For installer, network, or system authorization exceptions, the Agent handles official sources; do not blindly retry repeatedly.
+6. Resolve the draft directory in this order: explicit parameter, environment, runtime configuration, `currentCustomDraftPath` in Jianying’s `globalSetting`, and existing standard directories. A new Windows installation automatically creates the standard draft directory; other systems may save projects in a dedicated `drafts` directory. If existing Jianying settings still cannot be read, have the Agent inspect the settings and reconcile paths, avoiding manual location searches for the user. Read only relevant plaintext settings and never application credentials or account storage.
+7. After completion, rerun the same native entry point `check` and `setup_dependencies.py check`. Verify Python library versions, module sources, APIs, libmediainfo, FFmpeg/ffprobe, the Coli location, and required applications. Before ASR is executed, verify that Coli can run; first transcription may download a model, but initialization does not download models or upload audio and does not call the Volcengine subtitle API.
 
-脚本是可重复入口，不是后台安装服务。遇到失败返回agent_action_required或error时，Agent查看当前失败项、修复可控问题后再运行；不要把原始错误、私人路径或用户手动命令作为最终交付。网络下载与软件安装在用户已授权范围内执行；系统授权、账户登录和工具授权仍可能需要用户本人操作。
+Scripts are repeatable entry points, not background installation services. When a failure returns `agent_action_required` or `error`, the Agent inspects the current failure, fixes controllable problems, and runs the process again. Do not deliver raw errors, private paths, or manual commands as the final response. Network downloads and software installation occur within the user-authorized scope. System authorization, account login, and tool authorization may still require the user to operate personally.
 
-## 配置与验证范围
+## Configuration and Verification Scope
 
-专用Python、venv、Node、FFmpeg、Coli、缓存和runtime.json保存在技能目录之外的用户数据目录story-studio中。Windows基于LOCALAPPDATA，其他系统基于XDG_DATA_HOME或用户数据目录约定。runtime.json仅记录python、coli_bin、drafts_root、tool_dirs；STORY_STUDIO_CONFIG可改配置位置，但禁止写进技能源码。
+Save the dedicated Python, venv, Node, FFmpeg, Coli, cache, and `runtime.json` outside the skill directory in the user data directory `story-studio`. On Windows, use `LOCALAPPDATA`; on other systems, use `XDG_DATA_HOME` or the corresponding user data-directory convention. `runtime.json` records only `python`, `coli_bin`, `drafts_root`, and `tool_dirs`. `STORY_STUDIO_CONFIG` can change the configuration location, but never write it into skill source code.
 
-JY_PROJECTS_ROOT、COLI_BIN可覆盖对应工具与目录。导出、渲染和交接检查入口自动启动配置的Python并设置当前进程工具PATH；不修改用户或系统全局环境变量，不修改其他技能源码。
+`JY_PROJECTS_ROOT` and `COLI_BIN` can override the corresponding tool and directory. Export, rendering, and handoff checks automatically launch the configured Python and set the current process tool `PATH`; do not modify user or system global environment variables or the source code of other skills.
 
-ready只说明所选依赖检查通过，不代表生图授权已获得、ASR模型已下载或草稿已在剪映验收。当前完整制作链以Windows桌面中国剪映为目标；macOS/Linux原生安装入口与生成文件能力不等于完整剪映桌面导出已验证。实际作品仍须检查素材、时间轴、关键帧和目标剪映中的预览。
+`ready` means only that the selected dependency checks passed. It does not mean that image-generation authorization was obtained, the ASR model was downloaded, or the draft was accepted in Jianying. The current complete production chain targets the Windows desktop version of Jianying China; native installation entry points and file-generation capability on macOS/Linux do not mean that complete Jianying desktop export is verified. Every actual project must still inspect assets, timelines, keyframes, and previews in the target Jianying application.
 
-tts依赖就绪也不代表豆包Key、额度和音色已可用；继续执行[语音配置引导](doubao-voice.md)，不能把安装成功当作一次收费API验证已通过。
+Ready TTS dependencies do not mean that the Doubao Key, quota, and voice are usable. Continue to [voice configuration guidance](doubao-voice.md); do not treat successful installation as verification that a paid API call passed.
 
-来源：[uv管理Python](https://docs.astral.sh/uv/guides/install-python/)、[Node.js](https://nodejs.org/en/download)、[FFmpeg](https://ffmpeg.org/download.html)、[Gyan构建](https://www.gyan.dev/ffmpeg/builds/)、[WinGet清单](https://github.com/microsoft/winget-pkgs/tree/master/manifests/b/ByteDance/JianyingPro)、[pyJianYingDraft](https://pypi.org/project/pyJianYingDraft/0.3.1/)、[Coli](https://github.com/marswaveai/coli)、[imagegen](https://github.com/openai/skills/tree/main/skills/.system/imagegen)。
+Sources: [uv Python management](https://docs.astral.sh/uv/guides/install-python/), [Node.js](https://nodejs.org/en/download), [FFmpeg](https://ffmpeg.org/download.html), [Gyan builds](https://www.gyan.dev/ffmpeg/builds/), [WinGet manifests](https://github.com/microsoft/winget-pkgs/tree/master/manifests/b/ByteDance/JianyingPro), [pyJianYingDraft](https://pypi.org/project/pyJianYingDraft/0.3.1/), [Coli](https://github.com/marswaveai/coli), [imagegen](https://github.com/openai/skills/tree/main/skills/.system/imagegen).
