@@ -1,134 +1,142 @@
 ---
 name: story-studio
-description: 历史与真实人物故事的中文内容制作，按需独立执行写作、豆包配音、分镜与配图、剪映草稿，支持自动初始化依赖和接续已有项目。用户提到story-studio、故事工坊，或要求这些题材的文案配音配图剪映一条龙时使用。现有写作风格为历史叙事和玉玲2711人物故事风；民间故事等赛道可扩展。
+description: Produces Chinese content about historical subjects and real people, with on-demand execution of writing, Doubao voice-over, storyboarding, image generation, and Jianying draft creation. It supports automatic dependency initialization and continuation of existing projects. Use it when users mention story-studio or Story Workshop, or request an end-to-end workflow for these topics, including scripts, voice-over, visuals, and Jianying drafts. The existing writing styles are historical narrative and Yuling-style stories about real people. Other verticals, such as folktales, can be expanded.
 ---
 
-# Story Studio · 故事工坊
+# Story Studio
 
-一个入口，按本次请求开启写作、配图、剪映草稿。三个开关控制交付范围；内容赛道、写作风格和配图画风分别设置。内置所需语料、参考图、规则和脚本，按需读取。
+One entry point for starting writing, image generation, and Jianying draft creation according to the current request. Three switches control the delivery scope; set the content vertical, writing style, and visual style separately. The skill includes the required corpus, reference images, rules, and scripts, and reads them as needed.
 
-## 安装与首次使用
+## Installation and first use
 
-首次使用或依赖报错时，先读 [依赖初始化](references/setup.md)。Agent按本次阶段执行原生启动器check：Windows用 `scripts/bootstrap.ps1`，macOS/Linux用 `scripts/bootstrap.sh`，均以实际技能绝对路径调用，不假设电脑已有Python。只写作或纯文本分镜可先完成不依赖脚本的工作，不安装媒体组件。
+On first use or when a dependency error occurs, read [Dependency Initialization](references/setup.md) first. The agent executes the native launcher check for the current stage: `scripts/bootstrap.ps1` on Windows and `scripts/bootstrap.sh` on macOS/Linux. Always call them using the actual absolute skill path; do not assume that Python is already available on the machine. Writing-only or plain-text storyboard work can proceed without the scripts or media components.
 
-需要安装而用户尚未授权时，集中展示缺少的组件，提供一次“自动配置并继续 / 暂不配置”的选择，不让用户运行命令、复制路径或逐项安装。用户已经明确要求初始化、一键配置或自动安装时，直接执行相应install，不重复询问。Agent完成下载、安装、草稿目录发现和复查，再继续原任务；已有可用组件复用。依赖安装与创作开关分别处理，不因初始化生成作品。
+If installation is required but the user has not authorized it, present the missing components together and offer a one-time choice: **“Configure automatically and continue”** or **“Do not configure now”**. Do not ask the user to run commands, copy paths, or install components one at a time. If the user has explicitly requested initialization, one-click setup, or automatic installation, execute the relevant install steps directly and do not ask again. The agent completes downloads, installation, draft-directory discovery, and verification, then resumes the original task. Reuse any components that are already available. Handle dependency installation and creation switches separately; initialization does not generate a creative deliverable.
 
-启动器支持缺Python时配置用户专用Python，再按需安装Node.js、FFmpeg、媒体库及Coli；Windows草稿用户可一并安装缺少的剪映。安装失败由Agent查看原因并修复，实际缺少操作系统授权、账户登录或工具权限时才向用户说明所需操作，不能把失败转换成一串手动命令。生图工具授权单独验证，不把说明文件存在当作工具可用。复制目录本身不会执行安装，首次调用才触发检查。
+The launcher configures a user-specific Python when Python is missing, then installs Node.js, FFmpeg, media libraries, and Coli as needed. Windows users may also install Jianying if it is missing. For installation failures, the agent investigates and fixes the underlying issue. Only explain required user actions when the system genuinely lacks authorization, account login, or tool permissions. Do not turn a failure into a list of manual commands. Image-generation authorization must be verified separately; merely finding documentation does not mean the tool is available. Copying the directory does not trigger installation; the first invocation performs the check.
 
-草稿导出直接使用Python库 `pyJianYingDraft==0.3.1`，无需安装额外草稿技能。实际生图可用宿主图像工具，`imagegen` 是可选指导技能；Coli是本地转录CLI。依赖与作者见 [README](README.md)。
+Export Jianying drafts directly with the Python library `pyJianYingDraft==0.3.1`; no additional draft skill is required. Available image generation can use the host image tool. `imagegen` is an optional guidance skill. Coli is a local transcription CLI. For dependency details and authorship, see [README](README.md).
 
-初始化后，所有模块示例中的python、python3或py -3.11均替换为外部runtime.json记录的python可执行程序绝对路径；不能假设便携安装已加入全局PATH或存在py启动器。
+After initialization, replace every `python`, `python3`, or `py -3.11` example in all modules with the absolute Python executable path recorded in the external `runtime.json`. Do not assume that a portable installation has been added to the global `PATH` or that a `py` launcher exists.
 
-## 解析本次请求
+## Interpret this request
 
-接受自然语言和中文开关，不要求用户填写 JSON。明确要求开启的阶段才开启，未请求的阶段关闭；最新明确开关优先。只点名技能、未说明任务时简短询问要做哪一项，不默认全开。
+Accept natural language and Chinese-style switch names; do not require the user to provide JSON. Enable only stages explicitly requested. If no stage is requested, leave it disabled. The most recent explicit switch takes precedence. If the skill is named but no task is specified, briefly ask which task to perform; do not enable every stage by default.
 
-| 开关 / 内部键 | 工作范围 | 关闭时可接收 |
+| Switch / internal key | Scope | What it can accept when disabled |
 | --- | --- | --- |
-| 写作 / `write` | 选题、核实资料、写稿、改稿、钩子、字数检查 | 用户已有文稿 |
-| 配图 / `illustrate` | 分镜、提示词或实际生图，由下方模式决定 | 已有分镜和图片 |
-| 剪映草稿 / `draft` | 素材核对、必要音文对齐、时间轴、运镜、导出草稿 | 已有或本次上游产物 |
+| Writing / `write` | Topic selection, source verification, drafting, revisions, hooks, and word-count checks | A draft already supplied by the user |
+| Illustration / `illustrate` | Storyboarding, prompts, or actual image generation, according to the mode below | Existing storyboards and images |
+| Jianying draft / `draft` | Asset verification, necessary text/audio alignment, timeline, camera movement, and draft export | Existing upstream products or products produced in this request |
 
-- “只写稿” → 仅 write；“只做配图” → 仅 illustrate；“现有素材做剪映草稿” → 仅 draft。
-- “写稿并生成20张图” → write、illustrate；“写稿、配图、做剪映草稿一条龙” → 三项开启，但仍检查最终配音等前置素材。
-- “配图并做草稿”包含实际图片产物，可进入 generate；“只出分镜/提示词，再做草稿”不授权生图，缺图时交付已完成部分和缺口。
-- “继续配图”“只重做第8镜”只开启这次要求的阶段；继承当前项目已确认设置和可用产物，不沿用上次全开的操作范围。
-- 开关与自然语言明显矛盾时澄清冲突；能独立推进的部分先做。非必要设置从当前项目或模块默认值取得，不逐阶段要求确认。
-- 阶段关闭不代表它的已有素材不可用。缺必要素材时不暗中开启写作、生图、配音或本地 MP4；已开启且不依赖缺口的工作继续完成。
+- “Writing only” -> enable only `write`.
+- “Illustration only” -> enable only `illustrate`.
+- “Create a Jianying draft from existing assets” -> enable only `draft`.
+- “Write a draft and generate 20 images” -> enable `write` and `illustrate`.
+- “Write, illustrate, and create a Jianying draft end to end” -> enable all three stages, but still verify final voice-over prerequisites.
+- “Add illustrations and create a draft” includes actual image assets, so it may enter `generate` mode.
+- “Only create storyboards/prompts, then create the draft” does not authorize image generation. If images are missing, deliver the completed portions and identify the gaps.
+- “Continue illustration” or “Regenerate shot 8 only” enables only the stage requested this time. Inherit confirmed settings and available assets from the current project; do not reuse a previous all-enabled scope.
+- If switches clearly conflict with natural-language instructions, clarify the conflict and proceed independently with parts that do not depend on the conflict. Obtain nonessential settings from the current project or module defaults; do not ask for confirmation at every stage.
+- Disabling a stage does not make its existing assets unusable. If required assets are missing, do not silently enable writing, image generation, voice-over, or a local MP4. Continue work that is enabled and independent of the missing assets.
 
-新项目或跨阶段接续时读取 [项目记录与版本](references/project-state.md)。已有用户目录直接使用；无目录时在当前工作区创建可辨识项目目录。不要把创作产物写进技能目录。
+For new projects or continuation across stages, read [Project Records and Versions](references/project-state.md). Use an existing user directory directly. If no directory exists, create a clearly identifiable project directory in the current workspace. Never write creative outputs into the skill directory.
 
-## 赛道与写作风格
+## Verticals and writing styles
 
-仅开启写作时才选择写作分支。先从用户描述推断；“秦怡人物故事，按玉玲风格”已足够，不重复问。真实人物也能用历史叙事写法，人物姓名本身不强制人物风。
+Only select a writing branch when writing is enabled. Infer it from the user's description first. For example, “Write a story about Qin Yi in Yuling’s style” is sufficient; do not ask again. Real people can also be written using historical narrative. The person's name does not itself force a character-story style.
 
-| 内容赛道 | 写作风格 / `writing_profile` | 何时读取 |
+| Content vertical | Writing style / `writing_profile` | When to read |
 | --- | --- | --- |
-| 历史 / `history` | 历史叙事 / `historical-narrative` | 读取 [历史写作](modules/history-writing/GUIDE.md)，按其索引读取 DNA、相关5篇原稿、核史与字数工具 |
-| 人物故事 / `biography` | 玉玲人物故事 / `yuling-characterstory` | 先读 [人物写作适配](references/biography-writing.md)，再读 [人物模块](modules/characterstory-writing/GUIDE.md) 和其引用的 DNA |
-| 民间故事等新赛道 | 尚未内置专用 profile | 用户实际提出时读 [扩展赛道](references/extending.md)；可按用户指定故事版本做普通创作，标明性质，不伪称已蒸馏专用风格 |
+| History / `history` | Historical narrative / `historical-narrative` | Read [Historical Writing](modules/history-writing/GUIDE.md), then its index to read the DNA, five related drafts, historical verification, and word-count tools |
+| Biographical story / `biography` | Yuling character story / `yuling-characterstory` | Read [Biographical Writing Adaptation](references/biography-writing.md) first, then [Character Story Module](modules/characterstory-writing/GUIDE.md) and the DNA it references |
+| New verticals such as folktales | No dedicated profile is built in yet | When the user explicitly proposes a new vertical, read [Vertical Expansion](references/extending.md). Use the story version specified by the user for ordinary creative work, identify the nature of the output, and do not claim that a dedicated style has been distilled |
 
-所有真实历史、人物稿先读 [事实与风格优先级](references/fact-and-style.md)。有依据的事实优先于文风要求；人物模板中的精确数字、引语、苦难场景都不得凭空补造。历史风与人物风的结构和结尾规则各自生效，不混用。
+Before writing every real historical or biographical draft, read [Fact and Style Priority](references/fact-and-style.md). Facts supported by evidence take priority over stylistic requirements. Exact numbers, quotations, and hardship scenes in character templates must not be invented.
 
-只要选题或开头时停在对应产物。最终纯正文单独保存，按用户计数口径校验；无指定口径时复用历史模块的 Unicode 字母数字计数规则。事实表、时间线和来源保存在项目中，不自动写回语料库。
+The structure and ending rules for historical and character styles apply independently and must not be mixed.
 
-## 配音衔接
+Stop at the corresponding deliverable when only a topic or introduction is requested. Save final prose separately and verify it according to the user's counting convention. If no convention is specified, use the historical module's Unicode alphanumeric counting rule. Save fact sheets, timelines, and sources in the project; do not write them back into the corpus automatically.
 
-保留三个主开关，配音作为独立可调用的衔接步骤。写完定稿后提示可继续豆包配音；用户只要文稿或明确不要配音时不发送合成请求。
+## Voice-over handoff
 
-### 缺少最终配音时：必须先给出两条路径
+The three main switches remain separate; voice-over is an independently callable handoff step. After a final draft is approved, offer to continue with Doubao voice-over. If the user provides only text or explicitly declines voice-over, do not send a synthesis request.
 
-凡口播任务需要音频对齐而当前没有可用的本期最终配音，必须在首次发现缺口时读取[豆包配置与配音](references/doubao-voice.md)，主动提示用户选择以下方式。**用户只说“按这篇文稿配图并做剪映草稿”、没有明确说“配音”，也触发本规则。不得仅回复“缺音频，请提供MP3”便结束。**
+### When final voice-over is missing: always provide two paths first
 
-1. **配置豆包语音，由Agent生成本期MP3。** 说明需要开通语音服务、通过安全入口配置语音API Key，并提供准确的speaker ID和模型资源resource_id；Agent负责检查及配置本地调用端，确认本期音色、资源、语速和朗读范围后合成。复刻音色的可选model与resource_id分别记录，不继承个人默认音色。
-2. **用户自备本期最终MP3。** 接收文件或本地路径，由Agent核验音频、用本机Coli转录并核对全文，再接续带时间分镜、配图和草稿；不要求用户手工制作SRT。
+For any narrated task that requires audio alignment and does not already have a usable, current final voice-over, read [Doubao Voice Configuration and Production](references/doubao-voice.md) the first time the gap is identified. Prompt the user to choose from the following two paths. **This rule also applies when the user says “use this draft for illustration and a Jianying draft” without explicitly mentioning voice-over. Do not stop after merely replying, “The audio is missing; please provide an MP3.”**
 
-可直接询问：“这期配音用哪种方式：配置豆包语音，由我生成MP3；还是你提供本期最终MP3？”同时说明Key通过安全入口配置，不在聊天中粘贴。
+1. **Configure Doubao voice and have the agent generate the MP3.** Explain that a voice service must be activated, that the voice API key must be configured through the secure entry point, and that an accurate speaker ID and model resource `resource_id` must be provided. The agent checks and configures the local invocation environment, confirms the voice, resource, speed, and reading range for this project, and synthesizes the audio. For cloned voices, record the optional model and `resource_id` separately; do not inherit the user's personal default voice.
+2. **The user provides the final MP3 for this project.** Accept a file or local path. The agent verifies the audio, transcribes it locally with Coli, and compares it against the full script before continuing with timed storyboards, illustration, and draft creation. Do not require the user to manually produce an SRT file.
 
-用户已提供可用音频、已选择上述路径或已确认本期配音参数时沿用，不重复询问。等待选择期间继续不依赖音频的工作；未收到选择不默认同意合成，不发送付费请求。仅维护本技能、独立插图/封面/静态图文、明确不依赖音频的文本分镜不触发本规则。用户要求全部重新制作或禁止复用旧素材时，应按“没有可用的本期最终配音”处理，不以旧项目音频代替本次选择。
+Ask directly: “Which voice-over method should we use for this project: configure Doubao voice and let me generate the MP3, or provide the final MP3 for this project yourself?” Also explain that the key must be configured through the secure entry point and must not be pasted into chat.
 
-配音前确认本期准确音色、资源、语速和朗读范围；本次已明确确认的参数不重问。Key只从宿主安全配置或技能目录之外的专用凭据存储读取，不写入项目或开源文件。用户需完成服务开通、Key获取及音色授权；依赖安装和本地配置由Agent完成。配置后用定稿生成MP3，再执行Coli转录、分镜、配图和草稿。已有最终音频优先复用。配音配置不自动开启未请求的配图或草稿，也不恢复火山字幕服务。
+If the user has provided usable audio, selected one of the paths above, or confirmed parameters for this project's voice-over, reuse that choice and do not ask again. While a choice is pending, continue work that does not depend on audio. Do not synthesize by default or send a paid request until a choice is received. This rule does not apply to maintaining this skill, independent illustrations, covers, static text-image products, or clearly audio-independent text storyboards. If the user asks to remake everything or prohibits reuse of old assets, treat the project as having no usable final voice-over for this request and do not substitute an old-project audio track.
 
-## 配图
+Before synthesis, confirm the exact voice, resource, speed, and reading range for this project. Do not ask again for parameters already confirmed this time. Read the key only from the host's secure configuration or a dedicated credential store outside the skill directory. Never write the key into the project or open-source files. The user must activate the service, obtain the key, and authorize the voice. The agent performs dependency installation and local configuration. After configuration, synthesize the MP3 from the final draft, then run Coli transcription, storyboarding, illustration, and draft creation. Prefer reuse of an existing final audio track.
 
-仅 illustrate 开启时读取 [配图模块](modules/history-image/GUIDE.md)。保留三种模式：
+Voice-over configuration does not independently enable illustration or draft creation that the user did not request, nor does it restore the Volcengine subtitle service.
 
-| 请求 | `image_mode` | 交付边界 |
+## Illustration
+
+Read [Illustration Module](modules/history-image/GUIDE.md) only when `illustrate` is enabled. Three modes are preserved:
+
+| Request | `image_mode` | Delivery boundary |
 | --- | --- | --- |
-| 按文稿拆镜、给其他 AI 生图 | `storyboard` | 完整分镜与独立提示词，不生图 |
-| 完善已有分镜提示词 | `prompt` | 保留镜号和边界，不生图 |
-| 生成图片、补图、改图 | `generate` | 只生成指定范围并检查实际图片 |
+| Split the script into shots and provide prompts for another AI | `storyboard` | Complete storyboard and independent prompts; no image generation |
+| Improve existing storyboard prompts | `prompt` | Preserve shot numbers and boundaries; no image generation |
+| Generate images, fill gaps, or revise images | `generate` | Generate only the specified range and verify actual image outputs |
 
-“只配图”且无法判断层级时询问要分镜提示词还是实际图片；等待期间可分析全文与时代。提示词、预期图片文件名和模型字段均不构成生图授权。
+If the user asks only for illustration and the scope cannot be determined, ask whether they want storyboard prompts or actual images. While waiting, analyze the full script and historical era. Prompts, proposed image filenames, and model fields do not constitute authorization to generate images.
 
-配图画风使用独立的 `style_id`：历史写实 `historical-realism`、厚涂历史漫画 `historical-comic`、黑白叙事 `monochrome-narrative`。本项目未选择时询问，等待期间可做无画风草稿；不能按写作风格、赛道或旧文件夹名称擅自选择。
+Use a separate `style_id` for the illustration style: `historical-realism`, `historical-comic`, or `monochrome-narrative`. If the project has not selected a style, ask before proceeding. While waiting, prepare unstyled draft work; never choose a style based on the writing style, content vertical, or the old folder name.
 
-实际生图前读[正文画风参考图库](modules/history-image/references/style-reference-library.md)，按已确认画风选同组参考并实际查看；工具支持时传入图片，固定本项目主基准，首张对照核验后再继续。记录参考ID、用途与实际传入状态。厚涂漫画和黑白叙事各附6张正文参考，历史写实暂用文字规则或本期匹配参考；图库人物不能代替本期身份与时代依据，封面另用封面参考。
+Before actual image generation, read [Script Visual Style Reference Library](modules/history-image/references/style-reference-library.md), select references from the confirmed style group, and inspect them. When supported by the tool, pass the images to it and establish the project's main visual baseline. Verify the first image against that baseline before continuing. Record reference IDs, intended uses, and whether each reference was actually passed to the tool. Historical-comic and monochrome-narrative styles have six in-body references each. Historical realism currently uses text rules or a reference matched for this project. Library characters must not replace the identity and historical-era evidence for the current project; covers use separate cover references.
 
-口播项目遵守 **定稿 → 豆包配音或已有最终配音 → 本机Coli转录并核对 → 带时间分镜 → 生图 → 按同表剪辑**。已有且已核验的当前配音字幕可复用。缺音频时按配音衔接规则引导；尚未配置或未确认音色时只准备待对齐草稿，不编造时间。明确的独立插图、封面、静态图文或纯文本分镜按模块例外完成。
+For narrated projects, follow: **final draft -> Doubao voice-over or existing final audio -> local Coli transcription and verification -> timed storyboard -> image generation -> editing according to the table below**. Existing, verified subtitles for the current voice-over may be reused. If audio is missing, guide the user according to the voice-over handoff rules. Until configuration or voice selection is confirmed, prepare a draft that is awaiting alignment but do not invent timestamps. Independent illustrations, covers, static text-image assets, and plain-text storyboards follow module exceptions.
 
-保留模块的封面规则：完整 generate 请求按所选画风处理封面，黑白叙事默认无封面；只做分镜/提示词不出封面，补图不重复生成已有封面。用户指定数量与不要封面的选择优先。首次实际生图时按模块询问是否需要开头首尾帧，未回答不增加这项产物，不阻挡已授权正文图。
+Preserve the module's cover rules: for complete `generate` requests, handle the cover according to the selected style. Monochrome narrative uses no cover by default. Storyboard/prompt-only requests do not produce covers, and gap-filling does not regenerate an existing cover. The user-specified image count and instruction not to include a cover take precedence. Before the first actual image generation, ask according to the module whether opening and ending frames are needed. If unanswered, do not add those assets and do not block authorized in-body images.
 
-## 剪映草稿
+## Jianying draft creation
 
-仅 draft 开启时读取 [草稿模块](modules/render-history-video/GUIDE.md) 及其语义核验、节奏与剪映说明。用户只调用 story-studio 即可；内部调用本技能的导出脚本。
+Read [Draft Module](modules/render-history-video/GUIDE.md), along with its semantic verification, pacing, and Jianying instructions, only when `draft` is enabled. The user may invoke story-studio directly; internal calls export through this skill.
 
-- 复用已有文稿、音频、SRT、分镜和图片；关闭配图仍可为既有图片补做必要的 Coli 转录、音文与语义核验，不另写新稿或生新图。
-- 使用上游已核验的显示 start/end 和图片映射，不重新均分。首镜从0秒显示，末镜覆盖完整配音；实际图片须与当前口播人物、时期及事件相符。
-- 缺图、图错或关键时间无依据时完成诊断和可行修复，标明缺口，不交付为已核验成品；不暗中调用生图。缺少封面不阻挡正文草稿。
-- 导出前用配置的Python运行 `"<story-studio目录>/scripts/check_handoff.py" "<版本目录>/plan.json" --review "<版本目录>/semantic_alignment.json"`。该工具检查计划、图片版本与语义记录的交接一致性，不替代人工查看图片和核对音文。退出码非0先处理，不直接导出。
-- 默认竖屏1080×1920、30fps、整段配音、无显示字幕，推拉与切点缩放复用模块规则；用户明确要求优先。字幕用于定位不等于要上屏。
-- 默认只出剪映草稿。除非用户明确要求本地 MP4，不因剪映不可用自动改走 ffmpeg 成片。
-- 剪映导出直接调用 `pyJianYingDraft==0.3.1`。草稿目录优先使用 `--drafts-root`，其次 `JY_PROJECTS_ROOT` 或外部runtime配置，再读取剪映的草稿位置设置；新安装使用标准目录。已有自定义配置仍无法识别时由Agent查看剪映设置核对，不先要求用户复制路径。依赖缺失按自动初始化流程补齐。
-- 修订使用新版本和新草稿名，默认不覆盖旧草稿；不要自动操作剪映10.x导出成片。
+- Reuse existing scripts, audio, SRT files, storyboards, and images. When illustration is disabled, existing images may still be aligned through necessary Coli transcription, text/audio alignment, and semantic verification; do not write a new script or generate new images.
+- Use the upstream-verified displayed `start/end` values and image mappings; do not redistribute timings evenly. The first shot starts at 0 seconds, and the last shot covers the complete voice-over. Actual images must match the current narration's characters, era, and events.
+- If images are missing or incorrect, or key timing lacks evidence, complete diagnostics and feasible fixes, clearly mark gaps, and do not deliver the result as a verified product. Do not silently invoke image generation. A missing cover does not block a body-scene draft.
+- Before export, run the configured Python with `"<story-studio-directory>/scripts/check_handoff.py" "<version-directory>/plan.json" --review "<version-directory>/semantic_alignment.json"`. This tool checks consistency across the plan, image versions, and semantic records; it does not replace manual image inspection or text/audio verification. If the exit code is nonzero, fix the issues before exporting.
+- Default to portrait 1080x1920 at 30 fps, the full voice-over, and no visible subtitles. Reuse module rules for zoom/pan and cut points; the user's explicit request takes priority. Subtitles used for alignment do not imply that they must appear on screen.
+- By default, export only a Jianying draft. Unless the user explicitly requests a local MP4, do not automatically switch to an FFmpeg render if Jianying is unavailable.
+- Export drafts directly with `pyJianYingDraft==0.3.1`. Prefer `--drafts-root` for the draft directory, then `JY_PROJECTS_ROOT` or the external runtime configuration, and finally read Jianying's draft-location settings. For a new installation, use the standard directory. If an existing custom configuration remains unrecognized, the agent checks Jianying's settings directly rather than asking the user to copy a path. Complete missing dependencies through the automatic initialization workflow.
+- Use a new version and new draft name for revisions. Do not overwrite the old draft by default. Do not automatically operate the Jianying 10.x MP4 export.
 
-## 共用约束与交付
+## Shared constraints and delivery
 
-- 本机 Coli 是字幕路径；不调用火山字幕 API，不恢复其凭据，不用字符比例伪造精确时间。
-- 内置模块是本技能的使用副本。模块文中的“本 skill 目录”指其 GUIDE.md 所在模块目录；`<story-studio目录>` 才是总技能根目录。使用实际绝对路径执行脚本。
-- 总入口的阶段范围和事实规则优先于模块默认值。单个示例和验证结论不扩展为新赛道已验证能力。
-- 本技能不携带作者账户或同步授权；创作或维护不自动推送、发布或修改其他安装副本。
-- 技能源码、示例和语料索引仅保存通用参数与库内相对路径；不保存使用者的真实姓名、电脑用户名、联系方式、账户标识、私人文件位置、凭据或会话记录。运行配置从当前参数、外部环境或工具配置读取，不写回技能目录。
-- 初始化在当前用户的数据目录保存配置和专用工具，不修改全局环境变量或其他技能源码，默认保留已有草稿。macOS/Linux的原生媒体库可通过系统包管理器安装，所需系统授权按实际环境处理。依赖下载失败或版本不兼容时修复具体问题，不静默切换其他实现。
-- 根据实际完成情况交付文件链接，区分文稿、分镜提示词、已生成图片和草稿；说明待音频、缺图或未解决事项。关闭的阶段不写成已完成。
-- 交付前攻击并修正最可能的3–5个问题：越过开关、事实或文风串用、音图版本错配、时代与人物漂移、时间轴或素材丢失。用字数、覆盖、时间与实际产物检查提供证据，不把文件存在或数值通过当作内容验收。
+- Coli is the local subtitle path. Do not call the Volcengine subtitle API, restore its credentials, or fabricate precise timings from character ratios.
+- Built-in modules are working copies of this skill. In module text, “this skill directory” means the module directory containing the `GUIDE.md`; `<story-studio-directory>` means the top-level skill root. Execute scripts using actual absolute paths.
+- The stage scope and fact rules in the top-level entry take priority over module defaults. A single example or validation result does not establish a new vertical as a verified capability.
+- This skill does not include the author's account or synchronization authorization. Creation or maintenance does not automatically push, publish, or modify other installations.
+- Skill source code, examples, and corpus indexes may contain only generic parameters and relative library paths. Do not store the user's real name, computer username, contact information, account identifiers, private file locations, credentials, or session records. Read runtime configuration from current parameters, the external environment, or tool configuration; do not write it back into the skill directory.
+- Initialization saves configuration and dedicated tools in the current user's data directory. Do not modify global environment variables or source code for other skills, and preserve existing drafts by default. Native media libraries on macOS/Linux may be installed through the system package manager. Handle required system authorization according to the actual environment. If downloads fail or versions are incompatible, repair the specific issue rather than silently switching implementations.
+- Deliver file links based on actual completion, distinguishing scripts, storyboard prompts, generated images, and drafts. Explain pending audio, missing images, or unresolved issues. Do not mark disabled stages as completed.
+- Before delivery, inspect and correct the three to five most likely issues: switching across boundaries, mixing facts or writing styles, mismatched audio/image versions, character or era drift, and timeline or asset loss. Use evidence from word counts, coverage, timings, and actual outputs. Do not treat file existence or passing numeric checks as content acceptance.
 
-## 调用示例
+## Invocation examples
 
 ```text
-使用 $story-studio，只写一篇秦怡的人物故事口播稿，玉玲风格，约1500字。
+Use $story-studio to write only a character-story narration draft about Qin Yi, in Yuling's style, approximately 1500 words.
 ```
 
 ```text
-使用 $story-studio，把这篇定稿生成豆包MP3，再做Coli字幕、20张历史写实配图和竖屏剪映草稿。缺少语音配置时引导我提供API Key、音色ID和模型资源。
+Use $story-studio to generate a Doubao MP3 from this final draft, then create Coli subtitles, 20 historical-realism illustrations, and a portrait Jianying draft. If voice configuration is missing, guide me through providing the API key, voice ID, and model resource.
 ```
 
 ```text
-使用 $story-studio，写作关、配图开、剪映草稿关。
-用这个项目的定稿和最终配音，黑白叙事风，拆20镜，只出分镜和提示词。
+Use $story-studio with writing disabled, illustration enabled, and Jianying draft creation disabled.
+Use this project's final draft and final audio, in monochrome-narrative style, split it into 20 shots, and deliver only the storyboard and prompts.
 ```
 
 ```text
-使用 $story-studio，把这个文件夹里的已有图片、分镜和配音做成剪映草稿。
-写作关、配图关，不加字幕。
+Use $story-studio to turn the existing images, storyboard, and voice-over in this folder into a Jianying draft.
+Writing disabled, illustration disabled, no subtitles.
 ```
